@@ -84,6 +84,7 @@ test('английская версия: lang, canonical, OG, hreflang, JSON-LD'
 });
 
 test('English build: legal documents are English, canonical on fita.fit, listed in the sitemap', () => {
+  const sitemap = read('_site-en', 'sitemap.xml');
   for (const f of ['privacy', 'consent', 'terms']) {
     const h = en[`${f}.html`];
     assert.match(h, /<html lang="en">/, f);
@@ -96,10 +97,14 @@ test('English build: legal documents are English, canonical on fita.fit, listed 
     const doc = (s) => s.slice(s.indexOf('<main class="policy">'), s.indexOf('</main>') + '</main>'.length);
     assert.equal(doc(h), fs.readFileSync(path.join(ROOT, 'i18n', 'legal', 'en', `${f}.html`), 'utf8').trim(), f);
     assert.ok(!CYR.test(doc(h)), f);
+    assert.doesNotMatch(doc(h), /to be confirmed|\[AI provider|FITA only reads it|Yandex AI Studio/i, f);
+    assert.match(doc(h), /mailto:support@appfita\.ru/, f);
+    const updated = doc(h).match(/<time datetime="(\d{4}-\d{2}-\d{2})">/);
+    assert.ok(updated, f);
+    assert.ok(sitemap.includes(`<loc>https://fita.fit/${f}</loc><lastmod>${updated[1]}</lastmod>`), f);
   }
-  const sitemap = read('_site-en', 'sitemap.xml');
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ['https://fita.fit/', 'https://fita.fit/space', 'https://fita.fit/privacy', 'https://fita.fit/consent', 'https://fita.fit/terms', ...loadContent(ROOT).map(p => `https://fita.fit/${p.slug}`)]);
-  assert.match(sitemap, /<loc>https:\/\/fita\.fit\/privacy<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.doesNotMatch(read('_site-en', 'llms.txt'), /hosted in Russia|in Russian only/i);
 });
 
 test('текстовая карта: те же канонические URL, что в XML, на обоих доменах', () => {

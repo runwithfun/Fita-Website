@@ -446,6 +446,9 @@ if (EN) {
     const name = id.replace('view-', '');
     const doc = fs.readFileSync(path.join(ROOT, 'i18n', 'legal', 'en', `${name}.html`), 'utf8').trim();
     if (!doc.startsWith('<main class="policy">') || !doc.endsWith('</main>')) throw new Error(`i18n/legal/en/${name}.html: нужен один <main class="policy">`);
+    if (/\b(?:to be confirmed|TBD|TODO|FIXME)\b|\[AI provider/i.test(doc)) {
+      throw new Error(`i18n/legal/en/${name}.html: unresolved editorial placeholder`);
+    }
     views[id] = translateHtml(v.slice(0, start), tr) + doc + translateHtml(v.slice(end), tr);
   }
 }

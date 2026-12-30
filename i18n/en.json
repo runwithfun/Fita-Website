@@ -701,5 +701,5 @@
   "11 200": "11,200",
   "9 800": "9,800",
   "10 000": "10,000",
-  "Данные здоровья и память агента хранятся на твоём устройстве. Для ответа Фита передаёт необходимый контекст на сервер выбранного региона и подключённому ИИ-провайдеру. Подробнее — в Политике конфиденциальности.": "Your health data and the agent’s memory are stored on your device. To answer, Fita sends the necessary context to the server in the selected region and the connected AI provider. See the Privacy Policy for details."
+  "Данные здоровья и память агента хранятся на твоём устройстве. Для ответа Фита передаёт необходимый контекст на сервер выбранного региона и подключённому ИИ-провайдеру. Подробнее — в Политике конфиденциальности.": "FITA stores data on your device and uses its servers for features like food journal sync. If you choose AI coaching or food recognition, third-party AI providers may process the information needed for your request. MCP requires separate permission. See the Privacy Policy for details."
 }
