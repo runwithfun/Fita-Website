@@ -98,7 +98,7 @@ test('English build: legal documents are English, canonical on fita.fit, listed 
     assert.equal(doc(h), fs.readFileSync(path.join(ROOT, 'i18n', 'legal', 'en', `${f}.html`), 'utf8').trim(), f);
     assert.ok(!CYR.test(doc(h)), f);
     assert.doesNotMatch(doc(h), /to be confirmed|\[AI provider|FITA only reads it|Yandex AI Studio/i, f);
-    assert.match(doc(h), /mailto:support@appfita\.ru/, f);
+    assert.match(doc(h), /mailto:mail@proapp\.uk/, f);
     const updated = doc(h).match(/<time datetime="(\d{4}-\d{2}-\d{2})">/);
     assert.ok(updated, f);
     assert.ok(sitemap.includes(`<loc>https://fita.fit/${f}</loc><lastmod>${updated[1]}</lastmod>`), f);
@@ -253,15 +253,25 @@ function allText(dir) {
   return out.join('\n');
 }
 
-test('fita.fit has no closed appfita.ru host: only the Russian site, the support mailbox and the releases page', () => {
+test('support links, structured data and public summaries use the active mailbox', () => {
+  for (const dir of ['_site', '_site-en']) {
+    assert.doesNotMatch(allText(dir), /support@appfita\.ru/i);
+    assert.match(read(dir, 'llms.txt'), /mail@proapp\.uk/);
+    const home = read(dir, 'index.html');
+    assert.match(home, /href="mailto:mail@proapp\.uk"/);
+    assert.ok(jsonLd(home)['@graph'].some(n => n.email === 'mail@proapp.uk'));
+  }
+});
+
+test('fita.fit has no closed appfita.ru host: only the Russian site and the releases page', () => {
   const all = allText('_site-en'); // the default English build left by the previous test
   assert.doesNotMatch(all, /\b(api|mcp|link)\.appfita\.ru/);
   // Allowed: links to the Russian site (hreflang, legal canonicals, "Russian version"), the
-  // support mailbox, the site's own host list in analytics.js and the releases page.
+  // site's own host list in analytics.js and the releases page.
   const left = new Set([...all.matchAll(/[a-z0-9@.:/-]*appfita\.ru[^"'<>\s)]*/g)]
     .map((m) => m[0].replace(/\.$/, '').replace(/^mailto:/, '').replace(/^(https:\/\/appfita\.ru\/)[a-z0-9-]+$/, '$1<page>')));
   assert.deepEqual([...left].filter((u) => !/^(https:\/\/)?releases\.appfita\.ru(\/|$)/.test(u)).sort(),
-    ['appfita.ru', 'https://appfita.ru/', 'https://appfita.ru/<page>', 'support@appfita.ru', 'www.appfita.ru'].sort());
+    ['appfita.ru', 'https://appfita.ru/', 'https://appfita.ru/<page>', 'www.appfita.ru'].sort());
   assert.match(read('_site-en', 'mcp.html'), /https:\/\/mcp\.fita\.fit/);
   assert.match(read('_site-en', 'training-readiness.html'), /href="https:\/\/fita\.fit\/"/);
 });

@@ -200,7 +200,7 @@ test('скачивание: одно событие на клик, повтор�
   assert.equal(p.click('https://apps.apple.com/ru/app/fita/id6794848328'), false); // двойной клик
   p.click('https://releases.appfita.ru/#v1.2');
   p.click('/space');
-  p.click('mailto:support@appfita.ru');
+  p.click('mailto:mail@proapp.uk');
   await p.runTimers();
   assert.deepEqual(p.events().map((e) => e.name), ['page_view', 'download_clicked', 'download_clicked']);
   // клик по скачиванию отправляет сразу, с keepalive — до ухода со страницы

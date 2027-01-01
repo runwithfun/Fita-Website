@@ -507,7 +507,7 @@ function jsonLd() {
         alternateName: EN ? ['Fita'] : ['FITA', 'Фита'],
         url: `${SITE}/`,
         logo: `${SITE}/assets/fita-logo.jpg`,
-        email: 'support@appfita.ru',
+        email: 'mail@proapp.uk',
       },
       {
         '@type': 'WebSite',
