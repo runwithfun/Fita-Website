@@ -123,7 +123,7 @@ test('deletion pages are public, name FITA, and take requests at the published m
     assert.ok(!CYR.test(enDoc(en)), file);
     assert.match(enDoc(en), /FITA/, file);
     for (const html of [en, ru]) {
-      const expected = 'mailto:mail@proapp.uk?subject=' + subject;
+      const expected = 'mailto:fitafitnessapp@gmail.com?subject=' + subject;
       const links = [...html.matchAll(/href="(mailto:[^"]+\?subject=[^"]+)"/g)].map(m => m[1]);
       assert.deepEqual(links, [expected, expected], file);
     }
@@ -261,8 +261,8 @@ test('support links, structured data and public summaries use the active mailbox
     const content = allText(dir);
     assert.doesNotMatch(content, /support@appfita\.ru/i);
     const recipients = [...content.matchAll(/href="mailto:([^"?]+)/gi)].map(m => m[1]);
-    assert.deepEqual([...new Set(recipients)], ['mail@proapp.uk'], dir);
-    assert.match(read(dir, 'privacy.html'), /href="mailto:mail@proapp\.uk\?subject=Delete%20my%20FITA%20account"/);
+    assert.deepEqual([...new Set(recipients)].sort(), ['fitafitnessapp@gmail.com', 'mail@proapp.uk'], dir);
+    assert.match(read(dir, 'privacy.html'), /href="mailto:fitafitnessapp@gmail\.com\?subject=Delete%20my%20FITA%20account"/);
     assert.match(read(dir, 'llms.txt'), /mail@proapp\.uk/);
     const home = read(dir, 'index.html');
     assert.match(home, /href="mailto:mail@proapp\.uk"/);
