@@ -1,4 +1,4 @@
-// Сборка сайта в _site/: по отдельному HTML на каждую страницу.
+// Build one HTML file per route in _site-en by default.
 //
 // Исходник остаётся один — index.html со всеми view. Раньше GitHub Pages
 // отдавал /space, /privacy и остальные адреса через 404.html (статус 404),
@@ -21,10 +21,9 @@ const require = createRequire(import.meta.url);
 const Babel = require('@babel/standalone');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-// Язык сборки. FITA_LOCALE=en (npm run build:en) собирает английскую версию
-// для fita.fit в _site-en: тот же index.html, строки заменяются по словарю
-// i18n/en.json (см. scripts/i18n.mjs). Русская сборка от этого не меняется.
-const LOCALE = process.env.FITA_LOCALE || 'ru';
+// Main builds fita.fit. The Russian build is available for compatibility tests.
+// The live appfita.ru site has its own deployment on the legacy/ru branch.
+const LOCALE = process.env.FITA_LOCALE || 'en';
 if (!['ru', 'en'].includes(LOCALE)) throw new Error(`FITA_LOCALE: ru или en, а не ${LOCALE}`);
 const EN = LOCALE === 'en';
 const RU_SITE = 'https://appfita.ru';
@@ -244,28 +243,13 @@ fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), {
 const verificationFiles = fs
   .readdirSync(ROOT)
   .filter((f) => /^[0-9a-f]{32}\.txt$/.test(f) || /^(google[0-9a-f]+|yandex_[0-9a-f]+)\.html$/.test(f) || f === 'BingSiteAuth.xml');
-if (!EN) {
-  for (const f of ['CNAME', '.nojekyll', 'robots.txt', 'llms.txt', 'favicon.ico', ...verificationFiles]) {
-    fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-  }
-} else {
-  // fita.fit: без CNAME/подтверждений appfita.ru; robots тот же, без русских
-  // комментариев и со своим sitemap; llms.txt — английский.
-  fs.copyFileSync(path.join(ROOT, 'favicon.ico'), path.join(OUT, 'favicon.ico'));
-  fs.copyFileSync(path.join(ROOT, 'i18n', 'llms.en.txt'), path.join(OUT, 'llms.txt'));
-  // Файлы Google и Bing и ключ IndexNow не привязаны к домену — подходят и для fita.fit.
-  // Файл Яндекса выдан под appfita.ru, его не копируем.
-  for (const f of verificationFiles.filter((f) => !f.startsWith('yandex_'))) {
-    fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-  }
-  const robots = fs
-    .readFileSync(path.join(ROOT, 'robots.txt'), 'utf8')
-    .split('\n')
-    .filter((l) => !l.startsWith('#'))
-    .join('\n')
-    .replace(`${RU_SITE}/sitemap.xml`, `${EN_SITE}/sitemap.xml`)
-    .replace(/^\n+/, '');
-  fs.writeFileSync(path.join(OUT, 'robots.txt'), `# fita.fit — FITA, AI health companion. Open to all crawlers.\n\n${robots}`);
+const staticRoot = EN ? ROOT : path.join(ROOT, 'i18n', 'ru');
+for (const name of ['robots.txt', 'llms.txt', ...(EN ? [] : ['CNAME'])]) {
+  fs.copyFileSync(path.join(staticRoot, name), path.join(OUT, name));
+}
+for (const name of ['favicon.ico', ...verificationFiles, ...(EN ? [] : ['.nojekyll'])]) {
+  if (EN && name.startsWith('yandex_')) continue;
+  fs.copyFileSync(path.join(ROOT, name), path.join(OUT, name));
 }
 
 let src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -523,11 +507,11 @@ function jsonLd() {
         name: EN ? 'FITA' : 'ФИТА',
         alternateName: EN ? 'Fita' : 'FITA',
         description: EN
-          ? 'AI health companion: reads sleep, heart rate, HRV, stress and training load from Apple Watch, Garmin, Oura, Whoop and Fitbit, builds a home screen around the user and connects to AI assistants via MCP. The app interface is in Russian.'
+          ? 'AI health companion: reads sleep, heart rate, HRV, stress and training load from Apple Watch, Garmin, Oura, Whoop and Fitbit, builds a home screen around the user and connects to AI assistants via MCP. Available in English and Russian.'
           : 'ИИ-компаньон здоровья: разбирает сон, пульс, HRV, стресс и тренировочную нагрузку по данным Apple Watch, Garmin, Oura, Whoop и Fitbit, собирает домашний экран под пользователя и подключается к ИИ-ассистентам через MCP.',
         applicationCategory: 'HealthApplication',
         operatingSystem: 'iOS 16+, Android, Windows, macOS, Linux',
-        inLanguage: 'ru',
+        inLanguage: EN ? ['en', 'ru'] : 'ru',
         url: `${SITE}/`,
         installUrl: APP_STORE,
         downloadUrl: [APP_STORE, `${RELEASES_ORIGIN}/`],

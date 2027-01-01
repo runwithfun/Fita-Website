@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const HOST = process.env.INDEXNOW_HOST || 'appfita.ru';
+const HOST = process.env.INDEXNOW_HOST || 'fita.fit';
 if (!['appfita.ru', 'fita.fit'].includes(HOST)) throw new Error('IndexNow: unsupported host');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ENDPOINTS = ['https://yandex.com/indexnow', 'https://api.indexnow.org/indexnow'];

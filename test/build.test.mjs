@@ -18,8 +18,8 @@ const hrefs = (html) => [...new Set([...html.matchAll(/<(?:a|link)\b[^>]*?\shref
 const jsonLd = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const scriptTag = (html, name) => (html.match(new RegExp(`<script src="/assets/js/${name}\\.[0-9a-f]+\\.js"[^>]*>`)) || [null])[0];
 
+build({ FITA_LOCALE: 'ru' });
 build();
-build({ FITA_LOCALE: 'en' });
 const PAGES = ['index.html', 'space.html', 'privacy.html', 'consent.html', 'terms.html', 'delete-account.html', 'delete-data.html', '404.html'];
 const ru = Object.fromEntries(PAGES.map((f) => [f, read('_site', f)]));
 const en = Object.fromEntries(PAGES.map((f) => [f, read('_site-en', f)]));
@@ -59,7 +59,7 @@ test('русская версия: appfita.ru, без hreflang по умолча
   assert.match(ru['index.html'], /<html lang="ru">/);
   assert.match(ru['index.html'], /<link rel="canonical" href="https:\/\/appfita.ru\/">/);
   for (const f of PAGES) assert.doesNotMatch(ru[f], /hreflang|fita\.fit/, f);
-  assert.ok(fs.existsSync(path.join(ROOT, '_site', 'CNAME')));
+  assert.equal(read('_site', 'CNAME').trim(), 'appfita.ru');
 });
 
 test('английская версия: lang, canonical, OG, hreflang, JSON-LD', () => {
@@ -189,12 +189,12 @@ test('ссылки: английская версия ведёт туда же, 
   assert.ok(read('_site-en', 'llms.txt').includes(EN_STORE));
 });
 
-test('английская версия не обещает английское приложение; числа в английской записи', () => {
-  assert.match(en['index.html'], /app interface in Russian/);
-  assert.match(en['index.html'], /The app interface is currently in Russian\./); // FAQ «где скачать»
-  assert.match(en['space.html'], /the app itself is currently in Russian/);
+test('the default website lists both app languages and formats numbers in English', () => {
+  assert.match(en['index.html'], /English and Russian/);
+  assert.deepEqual(jsonLd(en['index.html'])['@graph'].find(n => n['@type'] === 'MobileApplication').inLanguage, ['en', 'ru']);
+  assert.doesNotMatch(allText('_site-en'), /app interface (?:is )?in Russian|currently in Russian/i);
   const faq = jsonLd(en['index.html'])['@graph'].find((n) => n['@type'] === 'FAQPage');
-  assert.ok(faq.mainEntity.some((q) => /currently in Russian/.test(q.acceptedAnswer.text)));
+  assert.ok(faq.mainEntity.some((q) => /English and Russian/.test(q.acceptedAnswer.text)));
   const js = fs.readdirSync(path.join(ROOT, '_site-en', 'assets', 'js')).map((f) => read('_site-en', `assets/js/${f}`)).join('\n');
   assert.ok(js.includes('"8,432 / 10,000"') && js.includes('"1,240 XP"'));
   assert.ok(!/"8[ \u00a0\u202f]432/.test(js));
@@ -216,7 +216,7 @@ test('аналитика и приглашения одинаковы в обе�
 });
 
 test('переключатели сборки: hreflang в русской, сбор и кнопка приложения в английской', () => {
-  build({ FITA_HREFLANG: '1' });
+  build({ FITA_LOCALE: 'ru', FITA_HREFLANG: '1' });
   assert.ok(read('_site', 'index.html').includes('<link rel="alternate" hreflang="en" href="https://fita.fit/">'));
   assert.doesNotMatch(read('_site', 'privacy.html'), /hreflang/);
   build({ FITA_LOCALE: 'en', FITA_ANALYTICS: '0', FITA_APP_REFERRAL_LINK: 'https://api.fita.fit/r/{code}' });
@@ -236,8 +236,8 @@ test('переключатели сборки: hreflang в русской, сб�
   assert.match(read('_site-en', scriptTag(read('_site-en', 'index.html'), 'analytics').match(/src="\/([^"]+)"/)[1]), /origin==="https:\/\/releases\.fita\.fit"/);
   assert.ok(read('_site-en', 'llms.txt').includes('https://releases.fita.fit/'));
   assert.throws(() => build({ FITA_RELEASES_ORIGIN: 'https://releases.fita.fit/' }), /FITA_RELEASES_ORIGIN/);
-  build(); // вернуть обычные сборки
-  build({ FITA_LOCALE: 'en' });
+  build({ FITA_LOCALE: 'ru' });
+  build();
 });
 
 function allText(dir) {

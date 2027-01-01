@@ -1,10 +1,4 @@
-# appfita.ru — ФИТА, ИИ-компаньон здоровья.
-#
-# Сайт открыт для ВСЕХ роботов: поисковиков, ИИ-поиска и ботов обучения моделей.
-# Это осознанное решение, не закрывать. ИИ-ассистенты часто отвечают «из памяти»,
-# а память берётся из обучения; ИИ-поиск приводит Фиту в ответы ChatGPT, Claude,
-# Perplexity, Gemini и Алисы. Ниже известные боты перечислены явно — на случай,
-# если кто-то из них ждёт персонального разрешения.
+# fita.fit — FITA, AI health companion. Open to all crawlers.
 
 User-agent: *
 User-agent: Yandex
@@ -36,7 +30,6 @@ User-agent: Bytespider
 User-agent: Bravebot
 Allow: /
 
-# Яндекс: метки, коды приглашений (ref) и служебные параметры не плодят дубли страниц.
 Clean-param: ref&utm_source&utm_medium&utm_campaign&utm_content&utm_term&utm_id&yclid&ysclid&gclid&fbclid&_openstat
 
-Sitemap: https://appfita.ru/sitemap.xml
+Sitemap: https://fita.fit/sitemap.xml

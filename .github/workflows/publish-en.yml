@@ -1,0 +1,78 @@
+name: Publish fita.fit
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-fita-fit
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: fita-fit
+      url: https://fita.fit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build the English release
+        env:
+          FITA_LOCALE: en
+        run: |
+          curl -fsS --max-time 15 https://fita.fit/sitemap.xml -o "$RUNNER_TEMP/prev.xml" || true
+          npm run build
+          python3 -B test/publish_test.py
+          test ! -e _site-en/CNAME
+          grep -Fq 'https://fita.fit/sitemap.xml' _site-en/robots.txt
+          tar --format=ustar -cf "$RUNNER_TEMP/site.tar" -C _site-en .
+      - name: Check that this is still the tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Publish the static files atomically
+        env:
+          HOST: ${{ vars.FITA_HOST }}
+          KNOWN_HOSTS: ${{ vars.FITA_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.FITA_PUBLISH_KEY }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/site_key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            "fita-publish@$HOST" "publish $GITHUB_SHA" < "$RUNNER_TEMP/site.tar"
+      - name: Verify the public release
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if [ "$(curl -fsS --max-time 12 "https://fita.fit/version.txt?sha=$GITHUB_SHA")" = "$GITHUB_SHA" ]; then break; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 4
+          done
+          for route in / /space /privacy /consent /terms /delete-account /delete-data; do
+            curl -fsS --retry 2 --max-time 15 "https://fita.fit$route" -o "$RUNNER_TEMP/live.html"
+            grep -Fq '<html lang="en">' "$RUNNER_TEMP/live.html"
+            grep -Fq "<link rel=\"canonical\" href=\"https://fita.fit$route\">" "$RUNNER_TEMP/live.html"
+          done
+      - name: IndexNow
+        continue-on-error: true
+        env:
+          INDEXNOW_HOST: fita.fit
+        run: node scripts/indexnow.mjs "$RUNNER_TEMP/prev.xml" _site-en/sitemap.xml

@@ -1,56 +1,58 @@
-# Фита — ИИ-компаньон здоровья
+# FITA — AI health companion
 
-> Фита — приложение с ИИ-агентом, который разбирает сон, пульс, вариабельность пульса (HRV), стресс и тренировочную нагрузку по данным умных часов и колец и подсказывает, когда тренироваться, а когда восстановиться. Работает с Apple Watch, Garmin, Oura, Whoop, Fitbit и другими устройствами через Apple Health и Health Connect. Сделано для России: интерфейс на русском, собственное ядро сервиса размещено в России. Сейчас идёт закрытая бета, приложение бесплатное: iOS — в российском App Store, сборки для Android, Windows, macOS и Linux — на releases.appfita.ru.
+> FITA helps you track sleep, heart rate, heart rate variability (HRV), stress, training load and nutrition. It works with Apple Watch, Garmin, Oura, Whoop, Fitbit and other devices through Apple Health and Health Connect. AI coaching and external assistant connections are optional.
 
-Не путать: Фита (appfita.ru) не связана с приложением Fita от Telkomsel (Индонезия), с трекером питания Fitia и с другими продуктами с похожим названием.
+Not to be confused with: FITA (fita.fit, appfita.ru) is not related to the Fita app by Telkomsel (Indonesia), the Fitia nutrition tracker or other products with similar names.
 
-## Что умеет
+## What it does
 
-- Сон: фазы (глубокий, REM, пробуждения) и итоговая оценка восстановления за ночь.
-- Готовность дня: оценка 0–100 по доступным HRV, сну и пульсу покоя. Пропуски не считаются нулями; при недостаточном покрытии оценка не рассчитывается.
-- Пульс и HRV: история нагрузки и покоя за неделю.
-- Стресс и баланс: напряжение и восстановление как единый ритм.
-- Нагрузка и адаптация: острая и хроническая нагрузка, связь усилия и ответа организма.
-- Домашний экран из виджетов, который агент собирает под пользователя; темы и акценты.
-- Чат с агентом «Фита»: помнит прошлые разговоры, видит те же цифры, что и пользователь, может перенести тренировку или пересобрать экран — только после согласия пользователя.
-- MCP Фиты: чтение разрешённой сводки совместимым внешним ИИ-ассистентом через удалённый MCP и OAuth. Выбирай категории данных и обсуждай их в ChatGPT, Claude, Gemini или Perplexity. Отключение удаляет серверный снимок и отзывает подключения.
-- Клубы и события: клубы по интересам, события с лимитом мест, городские события.
+- Sleep: stages (deep, REM, awakenings) and an overall recovery score for the night.
+- Day readiness: a 0–100 estimate from available HRV, sleep and resting heart rate. Missing components are not zeros; insufficient coverage produces no score.
+- Heart rate and HRV: a week of load and rest history.
+- Stress and balance: tension and recovery as one rhythm.
+- Load and adaptation: acute and chronic load, how effort relates to the body's response.
+- A home screen of widgets that the agent builds around the user; themes and accents.
+- Chat with the agent Fita: remembers past conversations, sees the same numbers as the user, can move a workout or rebuild the screen — only with the user's consent.
+- Nutrition and hydration: log food, portions and water. Review nutrient estimates before saving a meal.
+- FITA MCP: authorise assistants individually to access permitted data, including health summaries and the food journal. A meal draft must be saved in FITA. Turning MCP off revokes all connections and deletes the connector snapshot.
+- Clubs and events: interest clubs, events with limited spots, city events.
 
-## Частые вопросы
+## FAQ
 
-### Какие часы и трекеры поддерживает Фита?
-Любые, которые пишут данные в Apple Health (iPhone) или Health Connect (Android): Apple Watch, Garmin, Oura, Whoop, Fitbit, Samsung Health, Huawei, Strava, Peloton, Komoot, Nike и другие.
+### Which watches and trackers does Fita support?
+Any that write data to Apple Health (iPhone) or Health Connect (Android): Apple Watch, Garmin, Oura, Whoop, Fitbit, Samsung Health, Huawei, Strava, Peloton, Komoot, Nike and others.
 
-### Где хранятся данные о здоровье?
-Основной снимок здоровья и память агента хранятся на устройстве. Авторизация и синхронизация используют сервер Фиты. Если пользователь включает MCP, разрешённая сводка выгружается для чтения выбранным внешним ассистентом; его обработка данных регулируется условиями этого сервиса. Доступ можно выключить.
+### Where is health data stored?
+FITA stores data on the device and uses its servers for account features, including food journal sync. If you choose AI coaching or food recognition, third-party AI providers may process the information needed for that request. MCP requires separate authorisation. See the Privacy Policy for details.
 
-### Что Фита показывает, если данных нет?
-Честное пустое состояние. Фита не подставляет выдуманные или «нулевые» значения вместо отсутствующих измерений.
+### What does Fita show when there is no data?
+An honest empty state. Fita does not substitute made-up or "zero" values for missing measurements.
 
-### Это медицинское приложение?
-Нет. Подсказки Фиты не являются медицинской консультацией, диагнозом или назначением и не заменяют обращение к врачу.
+### Is it a medical app?
+No. Fita's suggestions are not medical advice, a diagnosis or a prescription and do not replace seeing a doctor.
 
-### Сколько стоит?
-Приложение бесплатное. Сейчас идёт закрытая бета.
+### How much does it cost?
+FITA is free to download. See the app listing for current availability.
 
-### Как установить?
-iPhone (iOS 16 и новее) — в App Store: https://apps.apple.com/ru/app/fita/id6794848328. Сборки для Android, Windows, macOS и Linux публикуются на https://releases.appfita.ru/.
+### How do I install it?
+iPhone (iOS 16 and later) — in the App Store: https://apps.apple.com/app/fita/id6794848328. Builds for Android, Windows, macOS and Linux are published at https://releases.appfita.ru/.
 
-## Страницы
+## Pages
 
-- [Главная](https://appfita.ru/): что такое Фита; сон, готовность дня, пульс и HRV, стресс и баланс, нагрузка и адаптация; MCP Фиты; частые вопросы
-- [Пространство](https://appfita.ru/space): виджеты, темы, чат с памятью; живая сборка домашнего экрана
-- [Фита в App Store](https://apps.apple.com/ru/app/fita/id6794848328): iOS 16+, бесплатно
-- [Скачать для Android, Windows, macOS, Linux](https://releases.appfita.ru/): сборки закрытой беты
+- [Home](https://fita.fit/): what FITA is; sleep, day readiness, heart rate and HRV, stress and balance, load and adaptation; FITA MCP; FAQ
+- [Space](https://fita.fit/space): widgets, themes, chat with memory; a live home screen builder
+- [FITA on the App Store](https://apps.apple.com/app/fita/id6794848328): iOS 16+, free
+- [Download for Android, Windows, macOS, Linux](https://releases.appfita.ru/)
+- [Russian version](https://appfita.ru/)
 
-## Правовая информация
+## Legal
 
-- [Политика конфиденциальности](https://appfita.ru/privacy)
-- [Согласие на обработку персональных данных](https://appfita.ru/consent)
-- [Условия использования](https://appfita.ru/terms)
-- [Удаление аккаунта](https://appfita.ru/delete-account)
-- [Удаление данных](https://appfita.ru/delete-data)
+- [Privacy Policy](https://fita.fit/privacy)
+- [Consent to Processing of Personal and Health Data](https://fita.fit/consent)
+- [Terms of Use](https://fita.fit/terms)
+- [Delete your FITA account](https://fita.fit/delete-account)
+- [Delete your FITA data](https://fita.fit/delete-data)
 
-## Контакты
+## Contact
 
-- Поддержка: mail@proapp.uk
+- Support: mail@proapp.uk
