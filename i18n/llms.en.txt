@@ -50,6 +50,8 @@ iPhone (iOS 16 and later) — in the App Store: https://apps.apple.com/app/fita/
 - [Privacy Policy](https://fita.fit/privacy)
 - [Consent to Processing of Personal and Health Data](https://fita.fit/consent)
 - [Terms of Use](https://fita.fit/terms)
+- [Delete your FITA account](https://fita.fit/delete-account)
+- [Delete your FITA data](https://fita.fit/delete-data)
 
 ## Contact
 

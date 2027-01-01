@@ -1,6 +1,6 @@
 /**
  * FITA site router (History API / BrowserRouter-style).
- * Routes: /, /space, /privacy, /consent, /terms — everything else → 404 view.
+ * Routes: /, /space, /privacy, /consent, /terms, /delete-account, /delete-data — everything else → 404 view.
  *
  * Сборка (scripts/build.mjs) кладёт каждую страницу в свой HTML, и в нём есть
  * только её собственный view. Если нужного view на странице нет, переходим
@@ -17,7 +17,11 @@
     '/consent': 'view-consent',
     '/consent.html': 'view-consent',
     '/terms': 'view-terms',
-    '/terms.html': 'view-terms'
+    '/terms.html': 'view-terms',
+    '/delete-account': 'view-delete-account',
+    '/delete-account.html': 'view-delete-account',
+    '/delete-data': 'view-delete-data',
+    '/delete-data.html': 'view-delete-data'
   };
 
   var CANONICAL = {
@@ -25,7 +29,9 @@
     '/space.html': '/space',
     '/privacy.html': '/privacy',
     '/consent.html': '/consent',
-    '/terms.html': '/terms'
+    '/terms.html': '/terms',
+    '/delete-account.html': '/delete-account',
+    '/delete-data.html': '/delete-data'
   };
 
   function normalizePath(pathname) {
