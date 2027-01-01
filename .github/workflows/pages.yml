@@ -1,6 +1,6 @@
-name: Deploy to GitHub Pages
+name: Archive · appfita.ru
 on:
-  push: { branches: [main] }
+  push: { branches: [legacy/ru] }
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/legacy/ru'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -34,7 +35,7 @@ jobs:
       # sitemap.xml. Публикуется только _site, а не весь репозиторий.
       # FITA_HREFLANG=1: fita.fit открывается, связываем версии ссылками hreflang.
       - run: npm run build
-        env: { FITA_HREFLANG: "1" }
+        env: { FITA_HREFLANG: "1", FITA_LOCALE: ru }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: "_site" }
