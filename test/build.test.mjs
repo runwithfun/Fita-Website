@@ -20,7 +20,7 @@ const scriptTag = (html, name) => (html.match(new RegExp(`<script src="/assets/j
 
 build();
 build({ FITA_LOCALE: 'en' });
-const PAGES = ['index.html', 'space.html', 'privacy.html', 'consent.html', 'terms.html', '404.html'];
+const PAGES = ['index.html', 'space.html', 'privacy.html', 'consent.html', 'terms.html', 'delete-account.html', 'delete-data.html', '404.html'];
 const ru = Object.fromEntries(PAGES.map((f) => [f, read('_site', f)]));
 const en = Object.fromEntries(PAGES.map((f) => [f, read('_site-en', f)]));
 
@@ -103,8 +103,36 @@ test('English build: legal documents are English, canonical on fita.fit, listed 
     assert.ok(updated, f);
     assert.ok(sitemap.includes(`<loc>https://fita.fit/${f}</loc><lastmod>${updated[1]}</lastmod>`), f);
   }
-  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ['https://fita.fit/', 'https://fita.fit/space', 'https://fita.fit/privacy', 'https://fita.fit/consent', 'https://fita.fit/terms', ...loadContent(ROOT).map(p => `https://fita.fit/${p.slug}`)]);
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ['https://fita.fit/', 'https://fita.fit/space', 'https://fita.fit/privacy', 'https://fita.fit/consent', 'https://fita.fit/terms', 'https://fita.fit/delete-account', 'https://fita.fit/delete-data', ...loadContent(ROOT).map(p => `https://fita.fit/${p.slug}`)]);
   assert.doesNotMatch(read('_site-en', 'llms.txt'), /hosted in Russia|in Russian only/i);
+});
+
+test('deletion pages are public, name FITA, and take requests at the published mailbox', () => {
+  const sitemapEn = read('_site-en', 'sitemap.xml');
+  const sitemapRu = read('_site', 'sitemap.xml');
+  for (const [file, pathName, subject] of [
+    ['delete-account.html', 'delete-account', 'Delete%20my%20FITA%20account'],
+    ['delete-data.html', 'delete-data', 'Delete%20my%20FITA%20data'],
+  ]) {
+    const enDoc = (s) => s.slice(s.indexOf('<main class="policy">'), s.indexOf('</main>') + '</main>'.length);
+    const en = read('_site-en', file);
+    const ru = read('_site', file);
+    assert.match(en, /<html lang="en">/, file);
+    assert.ok(en.includes(`<link rel="canonical" href="https://fita.fit/${pathName}">`), file);
+    assert.equal(enDoc(en), fs.readFileSync(path.join(ROOT, 'i18n', 'legal', 'en', `${pathName}.html`), 'utf8').trim(), file);
+    assert.ok(!CYR.test(enDoc(en)), file);
+    assert.match(enDoc(en), /FITA/, file);
+    assert.match(enDoc(en), new RegExp(`mailto:fitafitnessapp@gmail\\.com\\?subject=${subject}`), file);
+    assert.match(ru, new RegExp(`mailto:fitafitnessapp@gmail\\.com\\?subject=${subject}`), file);
+    assert.match(enDoc(en), /<time datetime="2027-01-01">/, file);
+    assert.ok(sitemapEn.includes(`<loc>https://fita.fit/${pathName}</loc><lastmod>2027-01-01</lastmod>`), file);
+    assert.ok(sitemapRu.includes(`<loc>https://appfita.ru/${pathName}</loc><lastmod>2027-01-01</lastmod>`), file);
+    assert.doesNotMatch(en, /<script src="\/assets\/js\/analytics/, file);
+  }
+  assert.match(read('_site-en', 'privacy.html'), /href="\/delete-account"/);
+  assert.match(read('_site-en', 'privacy.html'), /href="\/delete-data"/);
+  assert.match(read('_site', 'privacy.html'), /href="\/delete-account"/);
+  assert.match(read('_site', 'privacy.html'), /href="\/delete-data"/);
 });
 
 test('текстовая карта: те же канонические URL, что в XML, на обоих доменах', () => {
@@ -179,7 +207,7 @@ test('аналитика и приглашения одинаковы в обе�
     }
     assert.ok(scriptTag(site['index.html'], 'referral'));
     assert.doesNotMatch(scriptTag(site['index.html'], 'referral'), /data-app-link/);
-    for (const f of ['privacy.html', 'consent.html', 'terms.html', '404.html']) assert.equal(scriptTag(site[f], 'analytics'), null, f);
+    for (const f of ['privacy.html', 'consent.html', 'terms.html', 'delete-account.html', 'delete-data.html', '404.html']) assert.equal(scriptTag(site[f], 'analytics'), null, f);
   }
   // в английском referral.js — английский текст про ожидаемое обновление
   const js = read('_site-en', scriptTag(en['index.html'], 'referral').match(/src="\/([^"]+)"/)[1]);

@@ -48,6 +48,8 @@ iPhone (iOS 16 и новее) — в App Store: https://apps.apple.com/ru/app/fi
 - [Политика конфиденциальности](https://appfita.ru/privacy)
 - [Согласие на обработку персональных данных](https://appfita.ru/consent)
 - [Условия использования](https://appfita.ru/terms)
+- [Удаление аккаунта](https://appfita.ru/delete-account)
+- [Удаление данных](https://appfita.ru/delete-data)
 
 ## Контакты
 

@@ -156,7 +156,7 @@ test('код приглашения живёт 7 дней и не порожда
 });
 
 test('правовые страницы, превью-хосты и сборка без сбора ничего не отправляют', async () => {
-  for (const url of ['https://appfita.ru/privacy', 'https://appfita.ru/terms', 'https://appfita.ru/consent', 'https://appfita.ru/auth', 'https://appfita.ru/panel', 'https://appfita.ru/nope']) {
+  for (const url of ['https://appfita.ru/privacy', 'https://appfita.ru/terms', 'https://appfita.ru/consent', 'https://appfita.ru/delete-account', 'https://appfita.ru/delete-data', 'https://appfita.ru/auth', 'https://appfita.ru/panel', 'https://appfita.ru/nope']) {
     const p = await load({ url });
     assert.equal(p.calls.length, 0, url);
     assert.equal(p.listeners.length, 0, url);

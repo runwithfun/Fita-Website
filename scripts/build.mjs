@@ -155,6 +155,30 @@ const PAGES = [
       'Условия использования приложения Фита и правила сообщества: клубы, события, контент пользователей и ответственность сторон.',
   },
   {
+    file: 'delete-account.html',
+    path: '/delete-account',
+    view: 'view-delete-account',
+    keep: ['view-delete-account'],
+    fonts: 'doc',
+    legal: true,
+    en: { title: 'Delete your FITA account — FITA', description: 'Request deletion of your FITA account and associated data, including if you no longer have the app installed.' },
+    title: 'Удаление аккаунта — Фита',
+    description:
+      'Как запросить удаление аккаунта Фиты и связанных данных, в том числе если приложение уже удалено или войти нельзя.',
+  },
+  {
+    file: 'delete-data.html',
+    path: '/delete-data',
+    view: 'view-delete-data',
+    keep: ['view-delete-data'],
+    fonts: 'doc',
+    legal: true,
+    en: { title: 'Delete your FITA data — FITA', description: 'Request deletion of FITA data while keeping your account, or ask us to erase records associated with your use of FITA.' },
+    title: 'Удаление данных — Фита',
+    description:
+      'Как запросить удаление данных Фиты: часть записей при сохранении аккаунта или все данные, связанные с использованием сервиса.',
+  },
+  {
     file: '404.html',
     path: null,
     view: 'view-404',
@@ -194,7 +218,7 @@ function tr(key, kind, optional) {
 }
 const enPlugins = EN ? [babelTranslate(tr)] : [];
 
-const VIEW_IDS = ['view-home', 'view-space', 'view-privacy', 'view-consent', 'view-terms', 'view-404'];
+const VIEW_IDS = ['view-home', 'view-space', 'view-privacy', 'view-consent', 'view-terms', 'view-delete-account', 'view-delete-data', 'view-404'];
 
 const hash = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
